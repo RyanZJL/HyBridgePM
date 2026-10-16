@@ -2,7 +2,6 @@ import unittest
 import time
 from hybridge_pm.mas import app
 
-
 class TestMAS(unittest.TestCase):
     def test_whole_workflow(self):
         mock_state = {

@@ -1,15 +1,15 @@
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
-from hybridge_pm.mas import app
+
 
 def load_sop(file_path: str) -> str:
     """
-    Load the content of a document from a given file path.
+    Load the content of a SOP from a given file path.
     
     Args:
-        file_path (str): The path to the document file (.pdf or .txt).
+        file_path (str): The path to the SOP file (.pdf or .txt).
         
     Returns:
-        str: The content of the document as a string.
+        str: The content of the SOP as a string.
         
     Raises:
         ValueError: If the file extension is not .pdf or .txt.
@@ -27,8 +27,8 @@ def load_sop(file_path: str) -> str:
 
 if __name__ == "__main__":
 
-    sop_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your document path
-
+    sop_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your SOP path
+    from hybridge_pm.mas import app
     try:
         print(f"Loading SOP from: {sop_path}")
         sop_content = load_sop(sop_path)

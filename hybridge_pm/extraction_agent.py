@@ -47,29 +47,6 @@ class ProcessAtom(BaseModel):
 class ExtractionResult(BaseModel):
     atoms: list[ProcessAtom]
 
-def load_document(file_path: str) -> str:
-    """
-    Load the content of a document from a given file path.
-    
-    Args:
-        file_path (str): The path to the document file (.pdf or .txt).
-        
-    Returns:
-        str: The content of the document as a string.
-        
-    Raises:
-        ValueError: If the file extension is not .pdf or .txt.
-    """
-    if file_path.lower().endswith(".pdf") or file_path.lower().endswith(".txt"):
-        if file_path.lower().endswith(".pdf"):
-            loader = PyPDFLoader(file_path)
-        else:
-            loader = TextLoader(file_path)
-        docs = loader.load()
-        return "\n".join([doc.page_content for doc in docs])
-    else:
-        raise ValueError("Please provide a valid .pdf or .txt file.")
-
 # AI answers only in the JSON format of the Pydantic schema ExtractionResult
 structured_output = llm.with_structured_output(ExtractionResult)
 
@@ -103,7 +80,7 @@ def extract_agent(state: AgentState):
             }
             json_list.append(numerated_atom)
     else:
-        print("No process atoms were extracted from the document.")
+        print("No process atoms were extracted from the SOP.")
 
     target_path = Path(__file__).parent.parent / "data" / "output" / "artifacts"
     # Create the target directory if it doesn't exist
@@ -124,14 +101,13 @@ def extract_agent(state: AgentState):
 
 
 
-
 if __name__ == "__main__":
-    file_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your document path
-
+    file_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your SOP path
+    from hybridge_pm.pipeline import load_sop
     try:
-        document_content = load_document(file_path)
+        sop_content = load_sop(file_path)
         extract_agent({
-            "prompt": document_content,
+            "prompt": sop_content,
             "ai_answer": ""
         })
 

@@ -17,7 +17,7 @@ app = workflow.compile()
 
 
 
-# Start MAS with real document
+# Start MAS without document
 if __name__ == "__main__":
     print("Start MAS...\n")
 
@@ -26,7 +26,7 @@ if __name__ == "__main__":
         "ai_answer": ""
     })
 
-    print("\n Result from MAS with real document:")
+    print("\n Result from MAS without document:")
     print(result["ai_answer"])
 
 
