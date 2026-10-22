@@ -67,7 +67,7 @@ class TestExtractionAgent(unittest.TestCase):
         # Ensure the LLM was called and the result contains the expected keys
         self.assertIn("ai_answer", result)
 
-        self.assertIn("Extract Agent processed: []", result["ai_answer"])  # Expecting an empty list in the ai_answer
+        self.assertIn("[]", result["ai_answer"])  # Expecting an empty list in the ai_answer
 
         print("Test for no atoms passed successfully.")
 

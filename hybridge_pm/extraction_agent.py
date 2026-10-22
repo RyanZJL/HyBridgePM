@@ -1,5 +1,4 @@
 from pydantic import BaseModel, Field
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from typing import Literal
 from hybridge_pm.state import AgentState
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -63,6 +62,7 @@ def extract_agent(state: AgentState):
     # Input
     data = HumanMessage(content=f"Here is the SOP info: {state['prompt']}")
 
+    # Prompt 1. structured answer, 2. agent role, 3. input data(SOP text)
     answer = structured_output.invoke([role, data])
 
     # Numerate and save the extracted process atoms to a JSON file
@@ -95,21 +95,21 @@ def extract_agent(state: AgentState):
 
     print(f"✅ Extracted process atoms saved to {final_file_path}")
 
-    json_string_result = json.dumps(json_list, indent=4, ensure_ascii=False)
+    json_string_result = json.dumps(json_list, indent=2, ensure_ascii=False)
 
-    return {"ai_answer": "Extract Agent processed: " + json_string_result}
+    return {"ai_answer": "[Extract Agent processed] Here is Process Atoms in JSON. Implement the logic for these Process Atoms: \n: \n" + json_string_result}
 
 
 
 if __name__ == "__main__":
-    file_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your SOP path
+    sop_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your SOP path
     from hybridge_pm.pipeline import load_sop
     try:
-        sop_content = load_sop(file_path)
+        sop_content = load_sop(sop_path)
         extract_agent({
             "prompt": sop_content,
             "ai_answer": ""
         })
 
     except FileNotFoundError:
-        print(f"File not found: {file_path}. Please check the path and try again.")
+        print(f"File not found: {sop_path}. Please check the path and try again.")

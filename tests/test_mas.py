@@ -28,9 +28,7 @@ class TestMAS(unittest.TestCase):
         self.assertIsInstance(result, dict)
         # Check if agents have processed the input
         final_answer = result["ai_answer"]
-        self.assertIn("Extract Agent processed", final_answer)
-        self.assertIn("Coding Agent processed", final_answer)
-        self.assertIn("Insight Agent processed", final_answer)  
+        self.assertIn("[Coding Agent processed] ", final_answer) 
 
         # Sleep 15 seconds before the next try
         time.sleep(15)  

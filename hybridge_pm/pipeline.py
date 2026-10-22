@@ -40,7 +40,7 @@ if __name__ == "__main__":
             "ai_answer": ""
         })
         
-        print("\n Result from MAS with real document:")
+        print("\nResult from MAS with real document:")
         print(result["ai_answer"])
 
     except FileNotFoundError:
