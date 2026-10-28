@@ -44,7 +44,7 @@ def coding_agent(state: AgentState):
     coding_chain = prompt_template | llm
 
     schema_text = state.get("schema_text", "")
-    atom_text = state.get("ai_answer", "")
+    atom_text = state.get("prompt", "")
 
     response = coding_chain.invoke({
         "schema_prompt": schema_text,
@@ -117,7 +117,7 @@ def check_test_success(state: AgentState) -> str:
 def coding_agent_query(state:AgentState):
     with open(statistics_path, "r", encoding="utf-8") as f:
         statistics_text = f.read()
-    return {"ai_answer": "[Coding Agent processed] Here is the statistics of declarative conformance check against process atoms:\n" + statistics_text}
+    return {"ai_answer": "[Coding Agent processed]", "dec_statistics_text": statistics_text}
 
 if __name__ == "__main__":
     schema_content = """
@@ -254,9 +254,9 @@ if __name__ == "__main__":
     """
 
     mock_state = {
-        "prompt": "Use ONLY the attributes and information in this schema to generate query code for event log.\n" + schema_content,
+        "prompt": process_atom_content,
         "ai_answer": "",
-        "schema_text": "Implement the logic for these Process Atoms: \n" + process_atom_content
+        "schema_text": schema_content
     }
 
     from langgraph.graph import StateGraph, START, END
@@ -279,6 +279,7 @@ if __name__ == "__main__":
 
     print("Test coding agent now...")
 
+    # recursion limit counts when it enters into a node.
     for output in app.stream(mock_state, {"recursion limit": 3}):
         for node_name, state_update in output.items():
             print(f"\n[The executed node]: {node_name}")

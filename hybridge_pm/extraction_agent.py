@@ -21,11 +21,9 @@ class ProcessAtomContent(BaseModel):
             "- 'Multi-Attribute': combine multiple behavioral and contextual fragments using Boolean logic AND, OR, and NOT to express multi-attribute requirements that jointly constrain behavior across time, data, and resources."
         )
     )
-
     applicability: str = Field(description="The scenario where this applies. (e.g., process, activity, role, organizational unit, business object, or precondition)")
     action: str = Field(description="The execution action or restriction rule and a semi-query description starting with its constraint focus (Example: [Time] timestamp(Clear Invoice) - timestamp(Record Goods Receipt) <= 60 days")
     purpose: str = Field(description="Your explanation as an AI agent of why this rule exists.")
-
 
 class ProcessAtom(BaseModel):
     pa_action_type: Literal["[Ensure]", "[Avoid]", "[Minimize]", "[Maximize]"] = Field(
@@ -93,7 +91,7 @@ def extract_agent(state: AgentState):
     with open(final_file_path, "w", encoding="utf-8") as f:
         json.dump(json_list, f, indent=4, ensure_ascii=False)
 
-    print(f"✅ Extracted process atoms saved to {final_file_path}")
+    print(f"Extracted process atoms saved to {final_file_path}")
 
     json_string_result = json.dumps(json_list, indent=2, ensure_ascii=False)
 

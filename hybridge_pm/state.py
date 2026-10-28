@@ -9,3 +9,5 @@ class AgentState(TypedDict):
     generated_code: NotRequired[str]
     is_successful: NotRequired[bool]
     attempts: NotRequired[int]
+    imp_statistics_text: NotRequired[str]
+    dec_statistics_text: NotRequired[str]
