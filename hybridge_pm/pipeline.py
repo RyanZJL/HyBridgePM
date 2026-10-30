@@ -1,47 +1,39 @@
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
+import os
+import warnings
 
+# Ignore the warnings from external libraries but keep the error messages
+warnings.filterwarnings("ignore")
 
-def load_sop(file_path: str) -> str:
-    """
-    Load the content of a SOP from a given file path.
-    
-    Args:
-        file_path (str): The path to the SOP file (.pdf or .txt).
-        
-    Returns:
-        str: The content of the SOP as a string.
-        
-    Raises:
-        ValueError: If the file extension is not .pdf or .txt.
-    """
-    if file_path.lower().endswith(".pdf") or file_path.lower().endswith(".txt"):
-        if file_path.lower().endswith(".pdf"):
-            loader = PyPDFLoader(file_path)
-        else:
-            loader = TextLoader(file_path)
-        docs = loader.load()
-        return "\n".join([doc.page_content for doc in docs])
-    else:
-        raise ValueError("Please provide a valid .pdf or .txt file.")
+# Replace your output folder paths here:
+output_dir_artifacts = r"C:\Users\USER\Downloads\HyBridgePM\data\output\artifacts"
+output_dir_results = r"C:\Users\USER\Downloads\HyBridgePM\data\output\results"
 
+# Replace your input file paths for BPMN diagram, event log, and SOP text here:
+bpmn_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\bpmn_diagram.bpmn" 
+event_log_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\event_log.xes"
+sop_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" 
 
 if __name__ == "__main__":
-
-    sop_path = r"C:\Users\USER\Downloads\HyBridgePM\data\input\sop.txt" # Replace with your SOP path
     from hybridge_pm.mas import app
+
+    # Create the output folders if they don't exist
+    os.makedirs(output_dir_artifacts, exist_ok=True)
+    os.makedirs(output_dir_results, exist_ok=True)
+
     try:
-        print(f"Loading SOP from: {sop_path}")
-        sop_content = load_sop(sop_path)
+        print("Start HyBridgePM pipeline...\n")
 
-        print("Start MAS...\n")
-
-        result = app.invoke({
-            "prompt": sop_content,
-            "ai_answer": ""
+        app.invoke({
+            "prompt": "",
+            "ai_answer": "",
+            "bpmn": bpmn_path,
+            "event_log": event_log_path,
+            "sop": sop_path,
+            "output_artifacts": output_dir_artifacts,
+            "output_results": output_dir_results
         })
-        
-        print("\nResult from MAS with real document:")
-        print(result["ai_answer"])
+
+        print("\nPipeline ends.")
 
     except FileNotFoundError:
-        print(f"File not found: {sop_path}. Please check the path and try again.")
+        print("File not found. Please check the path and try again.")

@@ -14,10 +14,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT
 import re
 import os
 
-final_report_path = r"C:\Users\USER\Downloads\HyBridgePM\data\output\results\final_report.pdf"
-
 def insight_agent(state: AgentState):
-    print("Insight Agent works now...")
+    print("Step 7: Start Insight Agent (🤖AI Component)...\n")
 
     # Use only the keys in response for template
     prompt_template = ChatPromptTemplate.from_messages([
@@ -70,7 +68,7 @@ def insight_agent(state: AgentState):
         "dec_prompt": dec_statistics_text
     })
 
-    return {"ai_answer": response}
+    return {"report_text": response}
 
 
 # create & return pie chart in base64
@@ -158,11 +156,15 @@ def export_to_pdf(md_content, target_path):
             story.append(Paragraph(text, style_body))
             story.append(Spacer(1, 6))
     doc.build(story)
-    print(f"The final report is exported successfully at {target_path}")
+    print(f"Coding Agent has finished the analysis. The final report is exported successfully at {target_path}")
 
 def insight_agent_report(state: AgentState):
     imp_statistics_str = state.get("imp_statistics_text", "[]")
     dec_statistics_str = state.get("dec_statistics_text", "[]")
+
+    # Output route
+    output_dir_results = state.get("output_results")
+    output_pdf_path = os.path.join(output_dir_results, "final_report.pdf")
 
     # Transform the str into dic or list
 
@@ -175,7 +177,6 @@ def insight_agent_report(state: AgentState):
 
     except Exception as e:
         print(f"Failed to parse JSON.")
-        return {"ai_answer": "Failed to parse JSON."}
 
     charts_markdown = ""
 
@@ -245,7 +246,7 @@ def insight_agent_report(state: AgentState):
     # insert charts into the markdown report from insight agent
 
     final_markdown = ""
-    llm_markdown = state.get("ai_answer", "")
+    llm_markdown = state.get("report_text", "")
 
 
     if "[INSERT_CHARTS_HERE]" in llm_markdown:
@@ -258,12 +259,24 @@ def insight_agent_report(state: AgentState):
     else:
         final_markdown += process_atoms_markdown
 
-    export_to_pdf(final_markdown, final_report_path)
+    export_to_pdf(final_markdown, output_pdf_path)
 
-    return {"ai_answer": "Insight Agent has exported the report!"}
+    # free the memory
+    state["imp_statistics_text"] = ""
+    state["dec_statistics_text"] = ""
+    state["report_text"] = ""
 
+    print("Insight Agent has exported the report!")
+
+    return state
+
+# Self-test
 if __name__ == "__main__":
-    print("Test insight agent...")
+    # Replace your output folder path for final report here:
+    output_dir_results = r"C:\Users\USER\Downloads\HyBridgePM\data\output\results"
+    os.makedirs(output_dir_results, exist_ok=True)
+
+    # Replace your statistics of imperative check here:
     test_json_imp = """
     [
     {
@@ -274,7 +287,7 @@ if __name__ == "__main__":
     }
     ]
     """
-
+    # Replace your result of declarative check with process atoms here:
     test_json_dec = """
     [
     {
@@ -317,8 +330,7 @@ if __name__ == "__main__":
     ]
     """
     mock_state = {
-        "prompt": "",
-        "ai_answer": "",
+        "output_results": output_dir_results,
         "imp_statistics_text": test_json_imp,
         "dec_statistics_text": test_json_dec
     }
@@ -335,7 +347,7 @@ if __name__ == "__main__":
 
     app = workflow.compile()
 
-    for output in app.stream(mock_state, {"recursion limit": 2}):
+    for output in app.stream(mock_state, {"recursion_limit": 3}):
         for node_name, state_update in output.items():
             print(f"\n[The executed node]: {node_name}")
             print(f"\n[State Update]: {state_update}")
