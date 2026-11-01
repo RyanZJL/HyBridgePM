@@ -24,7 +24,6 @@ class AgentState(TypedDict):
 
     # for coding agent
     coding_message: NotRequired[Annotated[list, add_messages]]
-    generated_code: NotRequired[str]
     is_successful: NotRequired[bool]
     attempts: NotRequired[int]
     dec_statistics_text: NotRequired[str] # for insight agent

@@ -1,9 +1,10 @@
-from hybridge_pm.state import AgentState
 import os
-import pm4py
-import pandas as pd
 import json
 import random
+
+import pm4py
+
+from hybridge_pm.state import AgentState
 
 def extract_schema_and_test_log(state: AgentState):
 
@@ -28,7 +29,7 @@ def extract_schema_and_test_log(state: AgentState):
     time_format_str = "Unknown"
     if timestamp_col in df.columns and not df[timestamp_col].dropna().empty:
         sample_time = df[timestamp_col].dropna().iloc[0]
-        time_format_str = f"pandas timestamp / ISO ({sample_time})"
+        time_format_str = f"ISO ({sample_time})"
 
     unique_activities = df[activity_col].dropna().unique().tolist() if activity_col in df.columns else []
     unique_resources = df[resource_col].dropna().unique().tolist() if resource_col in df.columns else []

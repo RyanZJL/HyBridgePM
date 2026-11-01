@@ -1,18 +1,20 @@
-from hybridge_pm.state import AgentState
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from hybridge_pm.llm_config import llm
-import matplotlib.pyplot as plt
 import base64
 import textwrap
 import io
 import json
+import re
+import os
+
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
-import re
-import os
+
+from hybridge_pm.state import AgentState
+from hybridge_pm.llm_config import llm
 
 def insight_agent(state: AgentState):
     print("Step 7: Start Insight Agent (🤖AI Component)...\n")

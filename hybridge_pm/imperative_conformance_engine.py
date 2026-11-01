@@ -1,12 +1,13 @@
-import pm4py
-import pandas as pd
 import os
-from hybridge_pm.state import AgentState
-from pm4py.objects.log.obj import EventLog
 import json
 
+import pm4py
+from pm4py.objects.log.obj import EventLog
+import pandas as pd
 
-# Find out the column name by giving the dictionary of case_id, activity, timestamp
+from hybridge_pm.state import AgentState
+
+# Find out the column name by giving the list of case_id, activity, timestamp
 def guess_column(columns: list, aliases: list) -> str:
     cols_lower = {str(col).lower().strip(): col for col in columns}
     
@@ -36,12 +37,12 @@ def read_event_log(file_path: str, override_case=None, override_activity=None, o
         print(f"Reading CSV Event Log: {file_path}...\n")
         df = pm4py.read_csv(file_path)
 
-        # Dictionaries for the common names
+        # Lists for the common names
         CASE_ALIASES = ['case:concept:name', 'case_id', 'caseid', 'trace_id', 'traceid', 'id', 'case']
         ACT_ALIASES = ['concept:name', 'activity', 'task', 'event', 'action', 'name', 'activity_name']
         TIME_ALIASES = ['time:timestamp', 'timestamp', 'time', 'date', 'start_time', 'complete_time', 'datetime']
 
-        # User can give the correct column names or use the built-in dictionary above
+        # User can give the correct column names or use the built-in list above
         case_col = override_case or guess_column(df.columns, CASE_ALIASES)
         activity_col = override_activity or guess_column(df.columns, ACT_ALIASES)
         timestamp_col = override_timestamp or guess_column(df.columns, TIME_ALIASES)

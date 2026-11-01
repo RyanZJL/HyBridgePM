@@ -1,12 +1,13 @@
-from hybridge_pm.state import AgentState
-from langchain_core.prompts import ChatPromptTemplate
-from hybridge_pm.llm_config import llm
 import re
-import subprocess
-from langchain_core.messages import HumanMessage
 import os
+import subprocess
+
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import HumanMessage
 from pathlib import Path
 
+from hybridge_pm.state import AgentState
+from hybridge_pm.llm_config import llm
 
 def coding_agent(state: AgentState):
     print("Step 4: Start Coding Agent (🤖AI Component)...\n")
@@ -97,7 +98,7 @@ def coding_agent_test(state: AgentState):
 def check_test_success(state: AgentState) -> str:
     if state["is_successful"]:
         return "success"
-    elif state.get("attempts", 0) >= 2:
+    elif state.get("attempts", 0) >= 3:
         print("Maximal attempts reach. Program ends")
         return "end"
     else:
