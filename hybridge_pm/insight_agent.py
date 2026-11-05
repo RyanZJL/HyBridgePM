@@ -31,7 +31,7 @@ def insight_agent(state: AgentState):
 
         **Output Requirements:**
         1. You MUST output ONLY valid Markdown text. Do NOT wrap the output in ```markdown or ``` tags.
-        2. You MUST strictly follow the 4 sections below.
+        2. You MUST strictly follow the 5 sections below.
 
         **Required Report Structure:**
         # HyBridgePM Process Compliance and Optimization Insights Report
@@ -60,7 +60,7 @@ def insight_agent(state: AgentState):
         """)
     ])
 
-    insight_chain = prompt_template | llm | StrOutputParser()
+    insight_chain = prompt_template | llm | StrOutputParser() # transform into str
 
     imp_statistics_text = state.get("imp_statistics_text", "")
     dec_statistics_text = state.get("dec_statistics_text", "")
@@ -232,10 +232,9 @@ def insight_agent_report(state: AgentState):
         else:
             continue
 
-        comp = item.get("Compliant Cases", 0)
-        non_comp = item.get("Non-Compliant Cases", 0)
+        comp = item.get("No. Compliant Cases", 0)
+        non_comp = item.get("No. Non-Compliant Cases", 0)
 
-        # 
         chart_uri = create_pie_chart_base64(
             comp, non_comp, 
             "Compliant", "Non-Compliant",
@@ -263,14 +262,14 @@ def insight_agent_report(state: AgentState):
 
     export_to_pdf(final_markdown, output_pdf_path)
 
-    # free the memory
-    state["imp_statistics_text"] = ""
-    state["dec_statistics_text"] = ""
-    state["report_text"] = ""
-
     print("Insight Agent has exported the report!")
 
-    return state
+    return {
+        # free the memory
+        "imp_statistics_text": "",
+        "dec_statistics_text": "",
+        "report_text": ""
+    }
 
 # Self-test
 if __name__ == "__main__":
@@ -303,8 +302,8 @@ if __name__ == "__main__":
         "action": "[Activity] Remove Payment Block must occur before Clear Invoice",
         "purpose": "Ensure invoices are not cleared while still under a payment block."
         },
-        "Compliant Cases": 319,
-        "Non-Compliant Cases": 681,
+        "No. Compliant Cases": 319,
+        "No. Non-Compliant Cases": 681,
         "Compliance Rate (%)": 31.9
     },
     {
@@ -318,15 +317,15 @@ if __name__ == "__main__":
         "action": "[Attribute] Cumulative net worth (EUR) at Clear Invoice must equal the value at Create Purchase Order Item and total recorded invoices' value",
         "purpose": "Verify financial accuracy and matching before executing payment clearance."
         },
-        "Compliant Cases": 887,
-        "Non-Compliant Cases": 113,
+        "No. Compliant Cases": 887,
+        "No. Non-Compliant Cases": 113,
         "Compliance Rate (%)": 88.7
     },
     {
         "Overall Result": "Check all of process atoms at once",
         "Total of Cases": 1000,
-        "Compliant Cases": 308,
-        "Non-Compliant Cases": 692,
+        "No. Compliant Cases": 308,
+        "No. Non-Compliant Cases": 692,
         "Compliance Rate (%)": 30.8
     }
     ]

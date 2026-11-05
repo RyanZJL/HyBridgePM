@@ -120,12 +120,11 @@ def extraction_agent(state: AgentState):
     print(f"The extracted process atoms are saved to {output_json_path}\n")
 
     json_string_result = json.dumps(json_list, indent=4, ensure_ascii=False)
-    state["process_atom_text"] = json_string_result
 
-    # free memory
-    state["sop"] = ""
-
-    return state
+    return {
+        "process_atom_text": json_string_result,
+        "sop": ""
+    }
 
 # Self-test
 if __name__ == "__main__":

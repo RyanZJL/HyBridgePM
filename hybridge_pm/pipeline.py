@@ -33,7 +33,7 @@ if __name__ == "__main__":
             "output_results": output_dir_results
         })
 
-        print("\nPipeline ends.")
+        print("\nHyBridge_PM has successfully finished the hybrid conformance check!")
 
     except FileNotFoundError:
         print("File not found. Please check the path and try again.")

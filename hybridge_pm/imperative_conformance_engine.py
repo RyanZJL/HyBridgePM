@@ -117,8 +117,6 @@ def imperative_check(state: AgentState):
     pm4py.write_xes(unhappy_log, output_xes_path)
     print(f"Unhappy Cases Log is exported at:{output_xes_path}\n")
 
-    state["unhappy_path_event_log"] = output_xes_path
-
     # create the statistics JSON
     stats_data = [{
         "Total of Cases": total_cases,
@@ -132,13 +130,15 @@ def imperative_check(state: AgentState):
         f.write(stats_json_str)
     print(f"The imperative conformance statistics is successfully exported at: {output_json_path}\n")
 
-    state["imp_statistics_text"] = stats_json_str
+    
 
-    # free the memory
-    state["bpmn"] = ""
-    state["event_log"] = ""
-
-    return state
+    return {
+        "unhappy_path_event_log": output_xes_path,
+        "imp_statistics_text": stats_json_str,
+        # free the memory
+        "bpmn": "",
+        "event_log": ""
+    }
 
 # Self-test
 if __name__ == "__main__":

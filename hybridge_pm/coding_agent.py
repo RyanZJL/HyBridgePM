@@ -1,10 +1,12 @@
 import re
 import os
 import subprocess
+import json
+import sys
+from pathlib import Path
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.messages import HumanMessage
-from pathlib import Path
 
 from hybridge_pm.state import AgentState
 from hybridge_pm.llm_config import llm
@@ -25,18 +27,21 @@ def coding_agent(state: AgentState):
         Critical instructions for the script generation:
         1. The script MUST accept the event log file path from the command line using `sys.argv[1]`.\n 
         2. Read the XES file using `pm4py.read_xes(sys.argv[1])` and convert it to a dataframe.\n
-        3. Use ONLY the attributes in `column_names_types`, `unique_activities` and information in the given schema to generate query code for event log.\n{{schema_prompt}}\n
+        3. The attributes in the given process atoms can be phrased differently. FIND OUT and USE the correct attribute names in `column_names_types`, `unique_activities` and information in the given schema to generate query code for event log.\n{{schema_prompt}}\n
         4. Return ONLY the complete, executable Python code wrapped in ```python ... ```.
-        5. When running the script against the event log, it must deliver a conformance result in JSON and save it in `{output_json_path}` The format of the result copies the given process atoms but adds folliwing new keys directly to the end of each Process Atom with the correspondent function:
-            `Compliant Cases`, 
-            `Non-Compliant Cases`
-            `Compliance Rate (%)`. 
-            Besides the result of each Process Atom, after that is the result of applying all of the process atoms at once by using the following keys:
-            `Overall Result` with its value "Check all of process atoms at once" , 
-            `Total of Cases` , 
-            `Compliant Cases`, 
-            `Non-Compliant Cases`
-            `Compliance Rate (%)`. 
+        5. When running the script against the event log, it must deliver a conformance result in a list of JSON and save it in `{output_json_path}` 
+           For the output format, besides copying all the information from the given process atoms,
+           ADD the following new keys directly to the end of the each process atom with the correspondent function:
+           `No. Compliant Cases`,
+           `No. Non-Compliant Cases`,
+           `Compliance Rate (%)`. 
+           Besides the result of each Process Atom, after that is the result of applying all of the process atoms at once by using the following keys:
+           `Overall Result` with its value "Check all of process atoms at once" , 
+           `Total No. Cases` , 
+           `No. Compliant Cases`, 
+           `No. Non-Compliant Cases`
+           `Compliance Rate (%)`. 
+        6. STRICT NO-MOCKING POLICY: You are strictly FORBIDDEN from using mock logic or hardcoded probabilities (e.g., `int(total_cases * 0.85)`). You MUST NOT fake the results.
         """),
         ("human", "Implement the logic for these process atoms in Python script: {atom_prompt}")
     ])
@@ -105,37 +110,85 @@ def check_test_success(state: AgentState) -> str:
         return "fail"
 
 def coding_agent_query(state:AgentState):
-    print("Step 6: Start Declarative Conformance Check against the original event log with the code from Coding Agent...\n")
+    print("Step 6: Start Declarative Conformance Check against the event log of unhappy-path cases with the code from Coding Agent...\n")
 
     unhappy_path_event_log = state.get("unhappy_path_event_log")
     # code path
     code_dir = state.get("output_results")
     code_path = os.path.join(code_dir, "declarative_query_code.py")
 
-    subprocess.run(
-        ["python", code_path, unhappy_path_event_log],
-        capture_output=True, text=True, check=True
-    )
+    try:
+        subprocess.run(
+            ["python", code_path, unhappy_path_event_log],
+            capture_output=True, text=True, check=True
+        )
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"Running the generated code failed\nError message: {e.stderr}")
 
     output_dir_artifacts = state.get("output_artifacts")
-
     output_json_path = os.path.join(output_dir_artifacts, "statistics_declarative_check.json")
 
     with open(output_json_path, "r", encoding="utf-8") as f:
         statistics_text = f.read()
 
-    state["dec_statistics_text"] = statistics_text
+    # Aligning and standardize the JSON format for the next step:
+    try:
+        parsed_data = json.loads(statistics_text)
+
+    except json.JSONDecodeError:
+        sys.exit("The file is not JSON format! The pipeline ends")
+
+    normalized_list = parsed_data if isinstance(parsed_data, list) else []
+    
+    # if it is wrapped with dict
+    if isinstance(parsed_data, dict):
+        # find out the list of process atoms
+        for key, value in parsed_data.items():
+            if isinstance(value, list):
+                normalized_list.extend(value)
+                
+            # correct it when overall result is in the false place
+            elif isinstance(value, dict) and ("Overall Result" in value or "Total of Cases" in value):
+                normalized_list.append(value)
+
+    # Add the details of process atoms if they are fogotten           
+    original_atoms_text = state.get("process_atom_text", "[]")
+
+    try:
+        original_atoms = json.loads(original_atoms_text)
+        
+        original_dict = {
+            atom["PA_id"]: atom 
+            for atom in original_atoms 
+            if isinstance(atom, dict) and "PA_id" in atom
+        }
+        
+        # check the result from extraction agent
+        for i, item in enumerate(normalized_list):
+            if isinstance(item, dict) and "PA_id" in item and item["PA_id"] in original_dict:
+                original_atom = original_dict[item["PA_id"]]
+                # ** build original data + calculated results
+                normalized_list[i] = {**original_atom, **item}
+                    
+    except json.JSONDecodeError:
+            sys.exit("Failed to read the extracted process atoms! The pipeline ends")
+
+    with open(output_json_path, "w", encoding="utf-8") as f:
+            json.dump(normalized_list, f, indent=4, ensure_ascii=False)
+
+    statistics_text = json.dumps(normalized_list, indent=4, ensure_ascii=False)
 
     print("The declarative check with rules of Process Atom is finished! The statistics will be analyzed by Insight Agent.\n")
 
-    # free memory
-    state["process_atom_text"] = ""
-    state["schema_text"] = ""
-    state["test_event_log"] = ""
-    state["unhappy_path_event_log"] = ""
-
-    return state
-
+    return {
+        "dec_statistics_text": statistics_text,
+        # free memory
+        "process_atom_text": "",
+        "schema_text": "",
+        "test_event_log": "",
+        "unhappy_path_event_log": ""
+    }
+    
 # Self-test
 if __name__ == "__main__":
     # Replace your input file for test evet log & unhappy path event log here:
@@ -305,7 +358,7 @@ if __name__ == "__main__":
     print("Start Self-test of Coding Cgent now...")
 
     # recursion limit counts when it enters into a node.
-    for output in app.stream(mock_state, {"recursion_limit": 4}):
+    for output in app.stream(mock_state, {"recursion_limit": 6}):
         for node_name, state_update in output.items():
             print(f"\n[The executed node]: {node_name}")
             print(f"\n[State Update]: {state_update}")

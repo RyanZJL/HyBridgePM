@@ -52,8 +52,6 @@ def extract_schema_and_test_log(state: AgentState):
         f.write(schema_json_str)
     print(f"Schema is successfully exported at:{output_json_path}\n")
 
-    state["schema_text"] = schema_json_str
-
     print("Sampling cases from the unhappy-path event log maximal to 1000 cases...\n")
 
     unique_cases = df['case:concept:name'].unique()
@@ -73,9 +71,10 @@ def extract_schema_and_test_log(state: AgentState):
     pm4py.write_xes(sampled_df, output_xes_path)
     print(f"The sampled event log is saved at: {output_xes_path}\n")
 
-    state["test_event_log"] = output_xes_path
-
-    return state
+    return {
+        "test_event_log": output_xes_path,
+        "schema_text": schema_json_str
+    }
 
 # Self-test
 if __name__ == "__main__":
