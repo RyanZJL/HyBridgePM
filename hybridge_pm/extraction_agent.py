@@ -122,6 +122,7 @@ def extraction_agent(state: AgentState):
     json_string_result = json.dumps(json_list, indent=4, ensure_ascii=False)
 
     return {
+        "num_process_atom": len(data_dict['atoms']),
         "process_atom_text": json_string_result,
         "sop": ""
     }

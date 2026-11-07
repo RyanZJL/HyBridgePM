@@ -10,7 +10,8 @@ rate_limiter = InMemoryRateLimiter(requests_per_second=0.05)
 
 # Use Gemini AI, retry once if fails, and rate limit to avoid exceeding the quota
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.1-flash-lite",
+    model="gemini-3.5-flash-lite",
     rate_limiter=rate_limiter, 
     max_retries=1,
+    max_tokens=None
 )

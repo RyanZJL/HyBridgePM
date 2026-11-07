@@ -4,10 +4,10 @@ Welcome to **HyBridgePM**!
 
 ## Topic
 Establishing Bridge between
-1. **Imperativen Workflows** (
-2. **Deklarativen Constraints** (
+1. **Imperative Workflows** 
+2. **Declarative Constraints** 
 
-## 🛠️ Tech Stack
+## Tech Stack
 * Python 3.12+
 * langgraph==1.2.11
 * langchain-community==0.4.2
@@ -22,7 +22,7 @@ Establishing Bridge between
 * matplotlib==3.11.1
 * reportlab==5.1.0
 
-## 🚀 Installation & Execution
+## Installation & Execution
 1. Virtuelles Environment aktivieren
 2. `pip install -r requirements.txt` ausführen
 3. Confirm the paths of input and output in pipeline.py. Ensure the three necessary inputs, bpmn_diagram.bpmn, event_log.xes/csv, sop.txt/pdf, are in the input folder.

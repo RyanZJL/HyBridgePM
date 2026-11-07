@@ -40,7 +40,7 @@ def insight_agent(state: AgentState):
         (Write a 3-5 sentence high-level summary based on the total cases and the overall declarative compliance rate.)
 
         ## 2. Compliance Dashboard
-        (Write a brief introduction to the data, then you MUST insert exactly this placeholder on its own line:)
+        (Write a brief introduction to the data, which begins with the pie chart of the imperative conformance check, and then the pie charts of the process atoms, then you MUST insert exactly this placeholder on its own line:)
         [INSERT_CHARTS_HERE]
 
         ## 3. Deep Analysis of Process Atoms and Risk Assessment
@@ -228,7 +228,7 @@ def insight_agent_report(state: AgentState):
 
         elif "Overall Result" in item:
             md_title = "Result of Declarative Conformance Check"
-            chart_title = "Result of pplying all of process atoms at once against the unhappy-path cases"
+            chart_title = "Result of applying all of the Process Atoms at once against the unhappy-path cases"
         else:
             continue
 
@@ -280,55 +280,45 @@ if __name__ == "__main__":
     # Replace your statistics of imperative check here:
     test_json_imp = """
     [
-    {
-        "Total of Cases": 4000,
-        "No. of Happy-Path Cases": 3000,
-        "No. of Non-Happy-Path Cases": 1000,
-        "Fitness of Non-Happy-Path Cases": 0.7
-    }
+        {
+            "Total of Cases": 100,
+            "No. of Happy-Path Cases": 75,
+            "No. of Non-Happy-Path Cases": 25,
+            "Fitness of Non-Happy-Path Cases": 0.78
+        }
     ]
     """
     # Replace your result of declarative check with process atoms here:
     test_json_dec = """
-    [
     {
-        "PA_id": "Process Atom 1",
-        "pa_action_type": "[Ensure]",
-        "name": "[Ensure] Remove Payment Block before Clear Invoice",
-        "source_snippet": "before the invoice ... Remove Payment Block)",
-        "content": {
-        "constraint_focus": "[Activity]",
-        "applicability": "Invoice clearing process",
-        "action": "[Activity] Remove Payment Block must occur before Clear Invoice",
-        "purpose": "Ensure invoices are not cleared while still under a payment block."
+        "Process Atom 1": {
+            "Compliant Cases": 25,
+            "Non-Compliant Cases": 0,
+            "Compliance Rate (%)": 100.0
         },
-        "No. Compliant Cases": 319,
-        "No. Non-Compliant Cases": 681,
-        "Compliance Rate (%)": 31.9
-    },
-    {
-        "PA_id": "Process Atom 2",
-        "pa_action_type": "[Ensure]",
-        "name": "[Ensure] Match values before Clear Invoice",
-        "source_snippet": "invoices can only ... goods receipts for",
-        "content": {
-        "constraint_focus": "[Attribute]",
-        "applicability": "Invoice clearance",
-        "action": "[Attribute] Cumulative net worth (EUR) at Clear Invoice must equal the value at Create Purchase Order Item and total recorded invoices' value",
-        "purpose": "Verify financial accuracy and matching before executing payment clearance."
+        "Process Atom 2": {
+            "Compliant Cases": 25,
+            "Non-Compliant Cases": 0,
+            "Compliance Rate (%)": 100.0
         },
-        "No. Compliant Cases": 887,
-        "No. Non-Compliant Cases": 113,
-        "Compliance Rate (%)": 88.7
-    },
-    {
-        "Overall Result": "Check all of process atoms at once",
-        "Total of Cases": 1000,
-        "No. Compliant Cases": 308,
-        "No. Non-Compliant Cases": 692,
-        "Compliance Rate (%)": 30.8
+        "Process Atom 3": {
+            "Compliant Cases": 17,
+            "Non-Compliant Cases": 8,
+            "Compliance Rate (%)": 68.0
+        },
+        "Process Atom 4": {
+            "Compliant Cases": 25,
+            "Non-Compliant Cases": 0,
+            "Compliance Rate (%)": 100.0
+        },
+        "Overall Analysis": {
+            "Overall Result": "Check all of process atoms at once",
+            "Total of Cases": 25,
+            "Compliant Cases": 17,
+            "Non-Compliant Cases": 8,
+            "Compliance Rate (%)": 68.0
+        }
     }
-    ]
     """
     mock_state = {
         "output_results": output_dir_results,
