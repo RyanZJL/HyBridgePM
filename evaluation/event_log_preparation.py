@@ -33,7 +33,7 @@ def event_log_preparation(input_path, output_path):
     ].index
     df_step4 = df_step3[df_step3['case:concept:name'].isin(valid_timeframe_cases)]
 
-    # extract the first 100 cases for the evaluation:
+    # extract the first 100 cases for the episode 1:
     # top_100_case_ids = df_step4["case:concept:name"].unique()[:100]
     # df_step4 = df_step4[df_step4["case:concept:name"].isin(top_100_case_ids)]
 
