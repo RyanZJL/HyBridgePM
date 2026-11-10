@@ -1,0 +1,86 @@
+[
+    {
+        "PA_id": "Process Atom 1",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Record Goods Receipt occurs for items requiring verification",
+        "source_snippet": "verification, the process ... physical fulfillment has occurred.",
+        "content": {
+            "constraint_focus": "[Activity]",
+            "applicability": "purchase items belonging to categories that require physical goods receipt verification",
+            "action": "[Activity] exists(Goods Receipt)",
+            "purpose": "To certify that physical fulfillment has occurred before proceeding."
+        }
+    },
+    {
+        "PA_id": "Process Atom 2",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Record Invoice Receipt occurs for standard procurement items",
+        "source_snippet": "workflow, the process ... the sub-ledger.",
+        "content": {
+            "constraint_focus": "[Activity]",
+            "applicability": "standard procurement items entering the financial accounting workflow",
+            "action": "[Activity] exists(Invoice Registration)",
+            "purpose": "To establish a recognized financial liability on the sub-ledger."
+        }
+    },
+    {
+        "PA_id": "Process Atom 3",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Early registered invoices are not cleared until all goods are received",
+        "source_snippet": "early invoicing with ... has been received",
+        "content": {
+            "constraint_focus": "[Multi-Attribute]",
+            "applicability": "purchase order permits early invoicing with GR-based invoice verification flag disabled and invoice is registered earlier than goods receipt",
+            "action": "[Multi-Attribute] timestamp(Clear Invoice) > timestamp(Goods Receipt for full PO amount)",
+            "purpose": "To prevent invoice clearing before all physical goods for the entire purchase order have been received."
+        }
+    },
+    {
+        "PA_id": "Process Atom 4",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Payment block removal occurs after or simultaneously with goods receipt",
+        "source_snippet": "payment block removal ... in transit.",
+        "content": {
+            "constraint_focus": "[Time]",
+            "applicability": "process instance with an early-registered and blocked invoice",
+            "action": "[Time] timestamp(Remove Payment Block) >= timestamp(Goods Receipt)",
+            "purpose": "Ensuring that no blocked invoice is released while physical goods are still in transit."
+        }
+    },
+    {
+        "PA_id": "Process Atom 5",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Payment block removal must be executed by automated batch job or user",
+        "source_snippet": "occurs within a ... a user.",
+        "content": {
+            "constraint_focus": "[Resource]",
+            "applicability": "when a payment block removal activity occurs within a process instance",
+            "action": "[Resource] resource(Remove Payment Block) IN ('automated background batch job', 'user')",
+            "purpose": "To enforce strict segregation of duties and system access governance."
+        }
+    },
+    {
+        "PA_id": "Process Atom 6",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Three-way matching monetary reconciliation equality",
+        "source_snippet": "three records. Any ... blocks settlement.",
+        "content": {
+            "constraint_focus": "[Attribute]",
+            "applicability": "when executing final invoice payment clearing",
+            "action": "[Attribute] sum(Goods Receipt Amount) == sum(Invoice Amount) == Purchase Order Net Worth",
+            "purpose": "To enforce rigorous three-way matching across PO, Goods Receipt, and Invoice Receipt records."
+        }
+    },
+    {
+        "PA_id": "Process Atom 7",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Final invoice clearing executes for completed procurement items",
+        "source_snippet": "and invoice registration, ... vendor liability.",
+        "content": {
+            "constraint_focus": "[Activity]",
+            "applicability": "procurement items that have successfully completed both goods receipt and invoice registration",
+            "action": "[Activity] exists(Final Invoice Clearing)",
+            "purpose": "To ensure complete financial lifecycle closure and accurate general ledger reconciliation."
+        }
+    }
+]

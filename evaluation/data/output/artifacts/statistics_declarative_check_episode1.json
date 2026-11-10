@@ -1,0 +1,29 @@
+{
+    "Process Atom 1": {
+        "Compliant Cases": 25,
+        "Non-Compliant Cases": 0,
+        "Compliance Rate (%)": 100.0
+    },
+    "Process Atom 2": {
+        "Compliant Cases": 25,
+        "Non-Compliant Cases": 0,
+        "Compliance Rate (%)": 100.0
+    },
+    "Process Atom 3": {
+        "Compliant Cases": 17,
+        "Non-Compliant Cases": 8,
+        "Compliance Rate (%)": 68.0
+    },
+    "Process Atom 4": {
+        "Compliant Cases": 25,
+        "Non-Compliant Cases": 0,
+        "Compliance Rate (%)": 100.0
+    },
+    "Overall Analysis": {
+        "Overall Result": "Check all of process atoms at once",
+        "Total of Cases": 25,
+        "Compliant Cases": 17,
+        "Non-Compliant Cases": 8,
+        "Compliance Rate (%)": 68.0
+    }
+}

@@ -72,7 +72,7 @@ class TestImperativeConformanceEngine(unittest.TestCase):
 
         # test if the statistics is generated.
         self.assertIn("imp_statistics_text", updated_state)
-        self.assertIn("0.8", updated_state["imp_statistics_text"], "統計數據裡找不到我們設定的 0.8 錯誤率！")
+        self.assertIn("0.8", updated_state["imp_statistics_text"], "0.8 Fitness is not founded.")
 
 if __name__ == '__main__':
     unittest.main()

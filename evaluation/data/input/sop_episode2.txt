@@ -1,0 +1,26 @@
+GLOBAL SUPPLY CHAIN & FINANCE OPERATIONS
+STANDARD OPERATING PROCEDURE: PROCURE-TO-PAY (P2P) THREE-WAY MATCHING & INVOICE SETTLEMENT (SOP-FIN-P2P-019)
+
+Effective Date: January 1, 2018
+Target System: SAP ERP / S/4HANA MM-FI
+Owner Department: Corporate Accounts Payable & Procurement
+Process Scope: Standard Direct & Indirect Material Purchasing
+
+1. Purpose, Scope, and Operational Context:
+This Standard Operating Procedure (SOP) establishes the governance framework and operational controls for the corporate Procure-to-Pay (P2P) lifecycle across all regional subsidiaries. As part of our ongoing digital transformation initiative, maintaining end-to-end transparency between Purchasing, Warehouse Logistics, and Accounts Payable (AP) is essential to mitigate financial leakage, prevent duplicate disbursements, and foster sustainable supplier partnerships
+
+2. Item Categories and System Configuration
+Accurate upfront parametrization of Purchase Order (PO) line items is the foundation of automated internal control. When initiating a requisition in the ERP system, procurement specialists must classify each line item according to the negotiated commercial terms and physical delivery nature. 
+If a purchase item is designated to allow invoice entry prior to goods receipt, its system attributes must be explicitly configured with the GR-based invoice verification flag disabled and the goods receipt requirement flag enabled. This specific attribute combination allows early invoice capture while preserving downstream physical verification safeguards.
+
+3. Physical Receiving and Invoice Verification Operations
+Warehouse receiving staff are responsible for inspecting incoming freight for visible packaging damage and verifying packing slips against open purchase orders. Regardless of minor delivery scheduling variations, for all purchase items belonging to categories that require physical goods receipt verification, the process instance must record at least one valid goods receipt event in the ERP system to certify that physical fulfillment has occurred. 
+Simultaneously, the Accounts Payable team processes incoming vendor billing documents received via EDI or the optical character recognition (OCR) mailroom gateway. For all standard procurement items entering the financial accounting workflow, the process instance must capture at least one formal invoice registration event to establish a recognized financial liability on the sub-ledger. Under standard operating expectations, vendors deliver goods before submitting invoices. However, when a purchase order permits early invoicing with the GR-based invoice verification flag disabled and an invoice is actually registered in the system earlier than the corresponding goods receipt timestamp, the invoice must not be cleared until all goods for the entire purchase order have been received, which is confirmed when the cumulative amount of all recorded goods receipts equals the total amount of the PO.
+
+4. Payment Block Resolution and Authorization Controls
+The payment block mechanism acts as an automated financial firewall against unverified liabilities. While an invoice remains blocked, it is excluded from automated treasury payment proposals. AP specialists may periodically communicate with warehouse supervisors to inquire about pending dock inspections or customs clearance bottlenecks.
+Once a payment block has been imposed on an early-registered invoice, the subsequent execution of the payment block removal activity must occur only after or simultaneously with the confirmed goods receipt timestamp, ensuring that no blocked invoice is released while physical goods are still in transit. Furthermore, strict segregation of duties and system access governance apply to the unblocking action. When a payment block removal activity occurs within a process in-stance, the acting resource role must strictly be either the scheduled automated background batch job or a user.
+
+5. Three-Way Matching Validation and Final Invoice Clearing
+Prior to final treasury disbursement, the ERP system enforces rigorous three-way matching across the Purchase Order, Goods Receipt, and Invoice Receipt records. 
+Strict monetary reconciliation is mandatory. When executing final invoice payment clearing, the cumulative total monetary value of goods receipts, the cumulative total monetary value of recorded invoices, and the initial purchase order net worth at creation must be strictly equal across all three records. Any price or quantity variance exceeding zero tolerance blocks the settlement. Finally, to ensure complete financial lifecycle closure and accurate general ledger reconciliation, for all procurement items that have successfully completed both goods receipt and invoice registration, the process instance must ultimately execute the final invoice clearing action to settle the open vendor liability.

@@ -1,0 +1,50 @@
+[
+    {
+        "PA_id": "Process Atom 1",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] 'Goods Receipt' occurs in every procurement instance",
+        "source_snippet": "all process instances...goods receipt event.",
+        "content": {
+            "constraint_focus": "[Activity]",
+            "applicability": "Procurement Process",
+            "action": "[Activity] exists(Goods Receipt)",
+            "purpose": "Ensures verification of received items before payment."
+        }
+    },
+    {
+        "PA_id": "Process Atom 2",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Financial amounts match during reconciliation",
+        "source_snippet": "During the final...order creation amount.",
+        "content": {
+            "constraint_focus": "[Multi-Attribute]",
+            "applicability": "Final reconciliation phase",
+            "action": "[Multi-Attribute] sum(Received Goods Amount) == sum(Invoice Amount) == sum(Purchase Order Amount)",
+            "purpose": "Prevents overpayment and ensures financial accuracy."
+        }
+    },
+    {
+        "PA_id": "Process Atom 3",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Payment block removal follows goods receipt",
+        "source_snippet": "when a payment...confirmed goods receipt.",
+        "content": {
+            "constraint_focus": "[Activity]",
+            "applicability": "Payment Exception Handling",
+            "action": "[Activity] timestamp(Payment Block Removal) >= timestamp(Goods Receipt)",
+            "purpose": "Safeguards capital by ensuring issues are resolved before releasing payment."
+        }
+    },
+    {
+        "PA_id": "Process Atom 4",
+        "pa_action_type": "[Ensure]",
+        "name": "[Ensure] Physical filing cabinets are locked",
+        "source_snippet": "physical filing cabinets...6:00 PM",
+        "content": {
+            "constraint_focus": "[Time]",
+            "applicability": "Office Operations",
+            "action": "[Time] timestamp(Lock Cabinets) <= 18:00:00 daily",
+            "purpose": "Security of sensitive procurement documents."
+        }
+    }
+]

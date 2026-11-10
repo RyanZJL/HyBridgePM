@@ -1,0 +1,14 @@
+STANDARD OPERATING PROCEDURE: PROCUREMENT TO DISBURSEMENT (SOP-FIN-002)
+1. PURPOSE & SCOPE
+This document outlines the standard operating procedures for ordering commodities, verifying deliveries, and settling financial obligations with external vendors. All personnel within the procurement, logistics, and accounts payable departments are strictly required to adhere to these guidelines. 
+2. VENDOR COMMUNICATION
+Team members communicating with vendors should always use a profes-sional email signature to reply to routine inquiries. If a supplier requests an on-site visit, meetings can be booked in the main conference room via the internal calendar system.
+3. PURCHASE RECEIVING SYSTEM
+It is a core policy of the organization that for all process instances must 
+be recorded at least one valid goods receipt event.
+Please note that for internal tracking purposes, the physical filing cabinets located on the third floor should be locked every evening at 6:00 PM, and any outdated printed catalog catalogs should be recycled in the blue bins positioned next to the elevator doors.
+4. INVOICE MATCHING AND PAYMENT SETTLEMENT
+Upon receipt of a vendor invoice, the Accounts Payable (AP) clerk is responsible for logging the document into the financial system and executing standard validation protocols. 
+During the final reconciliation phase, when executing an invoice payment settlement, the cumulative received goods amount, the cumulative invoice amount, and the initial purchase order creation amount must be perfectly equal.
+5. PAYMENT BLOCKS AND EXCEPTION HANDLING
+In instances where quality assurance checks fail, or when pricing disputes arise, a payment block may be systematically applied to safeguard company capital. To ensure appropriate operational compliance, when a payment is placed on a frozen status, the subsequent execution of the payment block removal activity must occur only after or simultaneously with the confirmed goods receipt.

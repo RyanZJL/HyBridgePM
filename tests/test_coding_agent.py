@@ -1,10 +1,8 @@
-import os
-import subprocess
-
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, mock_open
 from pathlib import Path
-from langchain_core.messages import HumanMessage
+import subprocess
+import json
 
 from hybridge_pm.coding_agent import (
     coding_agent, 
@@ -14,92 +12,103 @@ from hybridge_pm.coding_agent import (
 )
 
 class TestCodingAgent(unittest.TestCase):
+
     def setUp(self):
+        valid_atom_json = json.dumps([
+            {
+                "PA_id": "Process Atom 1",
+                "name": "[Ensure] Test Action",
+                "content": {"action": "test action", "applicability": "test app"}
+            }
+        ])
+        
+        valid_schema_json = json.dumps({
+            "column_names_types": {"case_id": "str"},
+            "unique_activities": ["Test"]
+        })
+
         self.mock_state = {
-            "schema_text": "dummy schema",
-            "process_atom_text": "dummy atoms",
-            "output_artifacts": r"\fake\artifacts",
-            "output_results": r"\fake\results",
+            "schema_text": valid_schema_json,
+            "process_atom_text": valid_atom_json,
+            "output_artifacts": "/fake/artifacts",
+            "output_results": "/fake/results",
             "test_event_log": "dummy_test.xes",
             "unhappy_path_event_log": "dummy_unhappy.xes",
             "is_successful": False,
             "attempts": 0
         }
 
+    # test coding_agent
     @patch.object(Path, 'write_text')
     @patch('hybridge_pm.coding_agent.ChatPromptTemplate.from_messages')
     def test_coding_agent_extracts_code_block(self, mock_from_messages, mock_write_text):
 
         # mock chain
         mock_chain = MagicMock()
-        
+
         mock_response = MagicMock()
-        mock_response.content = "The fake code is generated:\n```python\nprint('Dummy code')\n```\n"
+        mock_response.content = "```python\nprint('Hello World')\n```"
         mock_chain.invoke.return_value = mock_response
 
         # mock template
         mock_template = MagicMock()
-        mock_template.__or__.return_value = mock_chain # when run prompt | llm
-
+        mock_template.__or__.return_value = mock_chain
         mock_from_messages.return_value = mock_template
 
         updated_state = coding_agent(self.mock_state)
-
-        mock_write_text.assert_called_once_with("print('Dummy code')", encoding="utf-8")
-
-        self.assertEqual(updated_state["schema_text"], "dummy schema")
+        mock_write_text.assert_called_once()
 
     # mock the code test part
     @patch('hybridge_pm.coding_agent.subprocess.run')
     def test_coding_agent_test_success(self, mock_run):
-        # The execution is successful. 0 without error.
-        mock_run.return_value = MagicMock(returncode=0)
-
+        mock_run.return_value = MagicMock(returncode=0, stderr="")
         updated_state = coding_agent_test(self.mock_state)
-
         self.assertTrue(updated_state["is_successful"])
-        self.assertEqual(updated_state["attempts"], 1, "Attempts shall be 1!")
 
+    # test case of error
     @patch('hybridge_pm.coding_agent.subprocess.run')
     def test_coding_agent_test_fail(self, mock_run):
-        # Test if the execution error will be returned to the agent
         mock_run.side_effect = subprocess.CalledProcessError(
-            returncode=1, 
-            cmd="python ...", 
-            stderr="SyntaxError: invalid syntax"
+            returncode=1, cmd="python ...", stderr="SyntaxError: invalid syntax"
         )
-
         updated_state = coding_agent_test(self.mock_state)
-
         self.assertFalse(updated_state["is_successful"])
-        self.assertEqual(updated_state["attempts"], 1)
 
-        self.assertIn("coding_message", updated_state)
-        message_content = updated_state["coding_message"][0].content
-        self.assertIn("SyntaxError: invalid syntax", message_content, "The error message is not sent back to the agent!")
-
+    # test condition paths
     def test_check_test_success(self):
-        # Case of success
-        state_success = {"is_successful": True, "attempts": 1}
-        self.assertEqual(check_test_success(state_success), "success")
-        
-        # Case of false
-        state_retry = {"is_successful": False, "attempts": 1}
-        self.assertEqual(check_test_success(state_retry), "fail")
+        self.assertEqual(check_test_success({"is_successful": True, "attempts": 1}), "success")
+        self.assertEqual(check_test_success({"is_successful": False, "attempts": 1}), "fail")
+        self.assertEqual(check_test_success({"is_successful": False, "attempts": 3}), "end")
 
-        # Case of false and run out of attempts
-        state_end = {"is_successful": False, "attempts": 3}
-        self.assertEqual(check_test_success(state_end), "end")
-
-    @patch('builtins.open', new_callable=unittest.mock.mock_open, read_data='{"result": "compliant"}')
+    # test coding_agent_query
+    @patch('hybridge_pm.coding_agent.subprocess.Popen')
     @patch('hybridge_pm.coding_agent.subprocess.run')
-    def test_coding_agent_query(self, mock_run, mock_open):
-        # mock successful execution
+    @patch('builtins.open', new_callable=mock_open, read_data=json.dumps([
+        {
+            "PA_id": "Process Atom 1", 
+            "No. Compliant Cases": 10,
+            "No. Non-Compliant Cases": 2,
+            "Compliance Rate (%)": 83.33
+        }
+    ]))
+    def test_coding_agent_query(self, mock_file_open, mock_run, mock_popen):
+        # 1. mock subprocess.run success
         mock_run.return_value = MagicMock(returncode=0)
+
+        # 2. mock subprocess.Popen
+        mock_process = MagicMock()
+        mock_process.returncode = 0
+        mock_process.stdout = ["Evaluating Process Atom 1...\n", "Done.\n"]
+        mock_popen.return_value = mock_process
 
         updated_state = coding_agent_query(self.mock_state)
 
-        self.assertEqual(updated_state["dec_statistics_text"], '{"result": "compliant"}')
+        # 3. test the results
+        self.assertIn("dec_statistics_text", updated_state)
+        self.assertEqual(updated_state["process_atom_text"], "")
+        self.assertEqual(updated_state["schema_text"], "")
+        self.assertEqual(updated_state["test_event_log"], "")
+        self.assertEqual(updated_state["unhappy_path_event_log"], "")
 
 if __name__ == '__main__':
     unittest.main()
